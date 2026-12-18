@@ -7,24 +7,25 @@ import Search from './Search';
 class Main extends React.Component {
     state =
     {
-        movies: []
+            movies: [],
+        totalItems: 0
     }
     componentDidMount()
     {
         fetch('https://www.omdbapi.com/?apikey=94102b98&s=Terminator')
         .then(response => response.json())
-        .then(data => this.setState({movies: data.Search}));
+            .then(data => this.setState({ movies: data.Search, totalItems: data.totalResults }));
     }
-    searchMovie = (str, type='all') => {
-        fetch(`https://www.omdbapi.com/?apikey=94102b98&s=${str}${type != 'all' ? `&type=${type}` : ''}`)
+    searchMovie = (str, type='all', page) => {
+        fetch(`https://www.omdbapi.com/?apikey=94102b98&s=${str}${type != 'all' ? `&type=${type}` : ''}${`&page=${page}`}`)
             .then(response => response.json())
-            .then(data => this.setState({ movies: data.Search }));
+            .then(data => this.setState({ movies: data.Search, totalItems: data.totalResults }));
     }
     render()
 {
   return (
       <main>
-          <Search searchMovie={ this.searchMovie} />
+          <Search searchMovie={this.searchMovie} totalItems={this.state.totalItems} />
      {
          
               this.state.movies == null ? <h2>Ничего не найдено</h2> :

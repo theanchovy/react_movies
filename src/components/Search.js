@@ -2,10 +2,13 @@
 import React from 'react';
 
 class Search extends React.Component {
+    itemsPerPage = 10;
+
     state =
         {
             search: "",
-            type:"all"
+            type: "all",
+            page: 1
         }
     handleKey = (event) => {
         if (event.key == 'Enter') {
@@ -23,7 +26,32 @@ class Search extends React.Component {
                 () => { this.props.searchMovie(this.state.search, this.state.type); }
             );
     }
+    prevPage = () => {
+        this.setState(
+            () => (this.state.page > 1 ? { page: this.state.page - 1 } : { page: 1 }),
+            () => { this.props.searchMovie(this.state.search, this.state.type, this.state.page) }
+        )
+    }
+    nextPage = () => {
+        let maxPage = Math.ceil(this.props.totalItems / this.itemsPerPage) || 1;
+        this.setState(
+            () => ({ page: this.state.page < maxPage ? this.state.page + 1 : this.state.page }),
+            () => { this.props.searchMovie(this.state.search, this.state.type, this.state.page) }
+        )
+    }
+    setPage = (number) => {
+        this.setState
+            (
+                () => ({ page: number }),
+                ()=>(this.props.searchMovie(this.state.search, this.state.type, this.state.page))
+        )
+    }
     render() {
+        let totalPages = Math.ceil(this.props.totalItems / this.itemsPerPage) || 0;
+        let numbers = [];
+        for (let i = 1; i <= totalPages; i++) {
+            numbers.push(i);
+        }
         return (
             <>
             <div className="search">
@@ -39,7 +67,23 @@ class Search extends React.Component {
                     <label><input type="radio" name="category" data-type="movie" onChange={this.handleFilter} />Movies </label>
                     <label><input type="radio" name="category" data-type="series" onChange={this.handleFilter} />Series </label>
                     <label><input type="radio" name="category" data-type="game" onChange={this.handleFilter} />Games  </label>
-            </div>
+                </div>
+                <div className="pagination">
+                    <button className="btn" onClick={this.prevPage}>Prev</button>
+                    <div className="pages">
+                        {
+                            numbers.map
+                                (
+                                    (element) =>
+                                    (
+                                        <button className={element == this.state.page ? "btn current-page" : "btn"} key={element} onClick={() => (this.setPage(element))}>{element}</button>
+                                    )
+                                )
+                        }
+                    </div>
+                    
+                    <button className="btn" onClick={this.nextPage}>Next</button>
+                </div>
             </>
         )
     }
